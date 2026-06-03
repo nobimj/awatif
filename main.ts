@@ -30,88 +30,35 @@ import {
   AnalysisStatus,
   setupUndo,
 } from "@awatif/ui";
+import {
+  createPiperackBasicExample,
+  getPiperackBasicParamsFromUrl,
+} from "./examples";
+import { getPiperackBasicPanel } from "./examples/piperack-basic-panel";
 
 await initPositionsAndForcesCpp();
 
+const piperackParams = van.state(getPiperackBasicParamsFromUrl());
+const example = createPiperackBasicExample(piperackParams.val);
+document.title = `Awatif - ${example.name}`;
+
 const geometry: Geometry = {
-  points: van.state(
-    new Map([
-      [1, [5, 0, 2]],
-      [2, [5, 0, 8]],
-    ]),
-  ),
-  lines: van.state(new Map([[1, [1, 2]]])),
+  points: van.state(example.points),
+  lines: van.state(example.lines),
   selection: van.state(null),
   designs: van.state(new Map()),
 };
 
-const components: Components = van.state(
-  new Map([
-    [
-      ComponentsType.LOADS,
-      [
-        {
-          name: "Lateral Load",
-          templateId: "point-load",
-          geometry: [2],
-          params: {
-            Fx: 300,
-            Fy: 0,
-            Fz: 0,
-            Mx: 0,
-            My: 0,
-            Mz: 0,
-          },
-        },
-      ],
-    ],
-    [
-      ComponentsType.SUPPORTS,
-      [
-        {
-          name: "Fixed Support",
-          templateId: "point-support",
-          geometry: [1],
-          params: {
-            type: "fixed",
-          },
-        },
-      ],
-    ],
-    [
-      ComponentsType.MESH,
-      [
-        {
-          name: "Mesh",
-          templateId: "line-mesh",
-          geometry: [1],
-          params: {
-            divisions: 8,
-          },
-        },
-      ],
-    ],
-    [
-      ComponentsType.DESIGN,
-      [
-        {
-          name: "Generic Member",
-          templateId: "generic-member",
-          geometry: [1],
-        },
-      ],
-    ],
-  ]),
-);
+const components: Components = van.state(example.components);
 
 const display: Display = {
   grid: {
-    size: van.state(10),
+    size: van.state(example.gridSize ?? 10),
     spacing: van.state(0.5),
   },
   displayScale: van.state(1),
   deformationScale: van.state(1),
-  view2D: van.state(true),
+  view2D: van.state(false),
   geometry: van.state(true),
   mesh: van.state(true),
   deformedShape: van.state(true),
@@ -145,6 +92,17 @@ const mesh: Mesh = {
 };
 
 const analysisStatus: AnalysisStatus = van.state({ success: true });
+
+van.derive(() => {
+  const updatedExample = createPiperackBasicExample(piperackParams.val);
+
+  document.title = `Awatif - ${updatedExample.name}`;
+  geometry.points.val = updatedExample.points;
+  geometry.lines.val = updatedExample.lines;
+  geometry.selection.val = null;
+  components.val = updatedExample.components;
+  display.grid.size.val = updatedExample.gridSize ?? 10;
+});
 
 setupUndo({ geometry, components });
 
@@ -302,4 +260,5 @@ document.body.append(
       display,
     }),
   }),
+  getPiperackBasicPanel({ params: piperackParams }),
 );

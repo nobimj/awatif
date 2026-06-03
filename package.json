@@ -22,5 +22,9 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "workspaces": [
+    "components",
+    "ui"
+  ]
 }
