@@ -5,10 +5,12 @@ import { LoadCase } from "./loads/data-model";
 export type Geometry = {
   points: State<Map<number, [number, number, number]>>;
   lines: State<Map<number, [number, number]>>;
+  polygons: State<Map<number, number[]>>; // ordered point IDs (min 3)
 
   selection: State<{
     points: number[];
     lines: number[];
+    polygons: number[];
   } | null>;
 
   designs: State<Map<number, any>>;
@@ -21,6 +23,7 @@ export type Mesh = {
   geometryMapping: State<{
     pointToNodes: Map<number, number[]>;
     lineToElements: Map<number, number[]>;
+    polygonToElements: Map<number, number[]>;
   }>;
 
   supports: State<
@@ -40,11 +43,11 @@ export type Mesh = {
       number,
       {
         N: [number, number]; // Axial force at start and end
-        Vy: [number, number]; // Shear force (y-direction) at start and end
-        Vz: [number, number]; // Shear force (z-direction) at start and end
+        Vy: [number, number]; // Local-y shear; paired with sagging-negative bending
+        Vz: [number, number]; // Local-z shear; paired with sagging-negative bending
         Mx: [number, number]; // Torsional moment at start and end
-        My: [number, number]; // Bending moment (about y-axis) at start and end
-        Mz: [number, number]; // Bending moment (about z-axis) at start and end
+        My: [number, number]; // Local-y bending moment; sagging is negative
+        Mz: [number, number]; // Local-z bending moment; sagging is negative
       }
     >
   >;
@@ -57,6 +60,8 @@ export type ElementProps = {
   momentInertiaY: number;
   shearModulus: number;
   torsionalConstant: number;
+  thickness?: number; // shell (3-node) elements only
+  poissonRatio?: number; // shell (3-node) elements only
 };
 
 export type Nodes = NonNullable<Mesh["nodes"]>["val"];
