@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Standalone EC2 beam design test page for the Awatif concrete-member component."
+    />
+    <title>EC2 Beam | Concrete Member Test</title>
+    <link rel="stylesheet" href="./EC2Beam.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Awatif component test bench</p>
+        <h1>EC2 Beam Design</h1>
+      </div>
+      <p class="header-note">
+        Inputs are passed directly to the <code>concrete-member</code> design
+        component. No structural solver is involved.
+      </p>
+    </header>
+
+    <main class="workspace">
+      <aside class="input-panel" aria-labelledby="input-title">
+        <div class="panel-heading">
+          <div>
+            <p class="step">01</p>
+            <h2 id="input-title">Design inputs</h2>
+          </div>
+          <span id="input-status" class="input-status">Ready</span>
+        </div>
+
+        <form id="beam-form">
+          <fieldset>
+            <legend>Beam geometry</legend>
+            <div class="field-grid two-columns">
+              <label>
+                <span>Span, L <small>m</small></span>
+                <input name="length" type="number" min="0.1" step="0.1" value="6" required />
+              </label>
+              <label>
+                <span>Effective length factor</span>
+                <input name="lengthFactor" type="number" min="0.05" step="0.05" value="1" required />
+              </label>
+              <label>
+                <span>Width, b <small>mm</small></span>
+                <input name="width" type="number" min="100" step="10" value="300" required />
+              </label>
+              <label>
+                <span>Depth, h <small>mm</small></span>
+                <input name="depth" type="number" min="100" step="10" value="500" required />
+              </label>
+              <label>
+                <span>Nominal cover <small>mm</small></span>
+                <input name="cover" type="number" min="10" step="5" value="35" required />
+              </label>
+              <label class="checkbox-field">
+                <input name="braced" type="checkbox" checked />
+                <span>Braced member</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Materials and reinforcement</legend>
+            <div class="field-grid two-columns">
+              <label>
+                <span>Concrete grade</span>
+                <select name="concreteGrade">
+                  <option>C20</option>
+                  <option>C25</option>
+                  <option selected>C30</option>
+                  <option>C35</option>
+                  <option>C40</option>
+                  <option>C45</option>
+                  <option>C50</option>
+                  <option>C55</option>
+                  <option>C60</option>
+                </select>
+              </label>
+              <label>
+                <span>Steel grade</span>
+                <select name="steelGrade">
+                  <option>S400</option>
+                  <option selected>S500</option>
+                  <option>S600</option>
+                </select>
+              </label>
+              <label>
+                <span>Total A<sub>s</sub> <small>mm²</small></span>
+                <input name="steelArea" type="number" min="50" step="50" value="2450" required />
+              </label>
+              <label>
+                <span>A<sub>sw</sub>/m <small>mm²/m</small></span>
+                <input name="stirrupArea" type="number" min="0" step="50" value="500" required />
+              </label>
+              <label>
+                <span>Creep coefficient, φ<sub>ef</sub></span>
+                <input name="creepCoefficient" type="number" min="0" step="0.1" value="0" required />
+              </label>
+              <label>
+                <span>Analysis type</span>
+                <select name="activeAnalysis">
+                  <option value="linear" selected>Linear</option>
+                  <option value="nonlinear">Nonlinear</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Design actions</legend>
+            <p class="field-hint">
+              Enter factored design actions. Compression is positive. The
+              component receives two elements so the midspan peak is retained.
+            </p>
+
+            <div class="field-grid two-columns compact-grid">
+              <label>
+                <span>Axial N<sub>Ed</sub> <small>kN</small></span>
+                <input name="axialForce" type="number" step="1" value="0" required />
+              </label>
+              <span class="field-spacer" aria-hidden="true"></span>
+            </div>
+
+            <div class="force-table" role="group" aria-label="Strong-axis bending moments">
+              <div class="force-table-heading">
+                <strong>M<sub>z,Ed</sub></strong>
+                <span>kNm</span>
+              </div>
+              <label><span>Start</span><input name="mzStart" type="number" step="1" value="0" required /></label>
+              <label><span>Midspan</span><input name="mzMid" type="number" step="1" value="120" required /></label>
+              <label><span>End</span><input name="mzEnd" type="number" step="1" value="0" required /></label>
+            </div>
+
+            <div class="force-table" role="group" aria-label="Weak-axis bending moments">
+              <div class="force-table-heading">
+                <strong>M<sub>y,Ed</sub></strong>
+                <span>kNm</span>
+              </div>
+              <label><span>Start</span><input name="myStart" type="number" step="1" value="0" required /></label>
+              <label><span>Midspan</span><input name="myMid" type="number" step="1" value="0" required /></label>
+              <label><span>End</span><input name="myEnd" type="number" step="1" value="0" required /></label>
+            </div>
+
+            <div class="force-table two-stations" role="group" aria-label="Shear forces">
+              <div class="force-table-heading">
+                <strong>Shear</strong>
+                <span>kN</span>
+              </div>
+              <label><span>V<sub>y</sub> start</span><input name="vyStart" type="number" step="1" value="80" required /></label>
+              <label><span>V<sub>y</sub> end</span><input name="vyEnd" type="number" step="1" value="-80" required /></label>
+              <label><span>V<sub>z</sub> start</span><input name="vzStart" type="number" step="1" value="0" required /></label>
+              <label><span>V<sub>z</sub> end</span><input name="vzEnd" type="number" step="1" value="0" required /></label>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Run EC2 check</button>
+            <button class="secondary-button" type="reset">Reset example</button>
+          </div>
+        </form>
+      </aside>
+
+      <section class="report-panel" aria-labelledby="report-title">
+        <div class="panel-heading report-heading">
+          <div>
+            <p class="step">02</p>
+            <h2 id="report-title">Component report</h2>
+          </div>
+          <span class="live-label"><i></i> Live output</span>
+        </div>
+        <div id="report" class="report-content" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./EC2Beam.ts"></script>
+  </body>
+</html>
